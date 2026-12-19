@@ -1,0 +1,11 @@
+name = "tablet-control"
+account_id = "50fdb59b7724b696fd809ca810e34278"
+main = "src/worker.mjs"
+compatibility_date = "2026-03-01"
+workers_dev = true
+[triggers]
+crons = ["* * * * *"]
+[[d1_databases]]
+binding = "DB"
+database_name = "tablet-control"
+database_id = "9901ee7d-c2fa-4500-bb97-e03fb8440c0a"

@@ -1,0 +1,6 @@
+ALTER TABLE plans ADD COLUMN days INTEGER NOT NULL DEFAULT 127 CHECK(days BETWEEN 1 AND 127);
+CREATE TRIGGER IF NOT EXISTS clear_pending AFTER UPDATE OF label,slot,days ON plans
+WHEN OLD.label<>NEW.label OR OLD.slot<>NEW.slot OR OLD.days<>NEW.days
+BEGIN
+ DELETE FROM doses WHERE plan=NEW.id AND taken IS NULL;
+END;
