@@ -123,4 +123,25 @@ test("dashboard: accepts fixed dev login code only in dev mode", async () => {
   const view = await api("overview", undefined, cookie);
   assert.equal(view.status, 200);
   assert.deepEqual((await view.json()).users, []);
+
+  const local = await worker.fetch(
+    new Request("http://localhost:8787/api/login", {
+      method: "POST",
+      headers: {
+        origin: "http://localhost:8787",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ code: "123456789012" }),
+    }),
+    { ...env, DEV: undefined, ADMIN_ID: undefined },
+  );
+  assert.equal(local.status, 200);
+  const localCookie = local.headers.get("set-cookie").split(";")[0];
+  const localView = await worker.fetch(
+    new Request("http://localhost:8787/api/overview", {
+      headers: { cookie: localCookie },
+    }),
+    { ...env, DEV: undefined, ADMIN_ID: undefined },
+  );
+  assert.equal(localView.status, 200);
 });

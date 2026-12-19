@@ -43,6 +43,8 @@ const json = (data, status = 200, cookie) =>
 export async function dashboard(req, e) {
   const url = new URL(req.url),
     path = url.pathname;
+  const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  const admin = e.ADMIN_ID || (local ? "local" : "");
   if (!path.startsWith("/api/")) {
     const r = await e.ASSETS.fetch(req);
     const out = new Response(r.body, r);
@@ -64,7 +66,7 @@ export async function dashboard(req, e) {
   const now = seconds();
   if (path === "/api/login" && post) {
     const code = (await req.json().catch(() => null))?.code;
-    const dev = e.DEV === "1" && code === "123456789012";
+    const dev = (e.DEV === "1" || local) && code === "123456789012";
     if (
       !dev &&
       (typeof code !== "string" ||
@@ -72,7 +74,7 @@ export async function dashboard(req, e) {
         !(await db(
           "DELETE FROM web_access WHERE digest=? AND admin=? AND kind='code' AND expires>? RETURNING admin",
           await digest(code),
-          e.ADMIN_ID,
+          admin,
           now,
         ).first()))
     )
@@ -81,7 +83,7 @@ export async function dashboard(req, e) {
     await db(
       "INSERT INTO web_access VALUES(?,?,'session',?)",
       await digest(secret),
-      e.ADMIN_ID,
+      admin,
       now + 604800,
     ).run();
     return json({ ok: true }, 200, secret);
@@ -95,7 +97,7 @@ export async function dashboard(req, e) {
     !(await db(
       "SELECT 1 FROM web_access WHERE digest=? AND admin=? AND kind='session' AND expires>?",
       hash,
-      e.ADMIN_ID,
+      admin,
       now,
     ).first())
   )
