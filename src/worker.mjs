@@ -480,13 +480,15 @@ export default {
     return tick(e);
   },
   async fetch(req, e) {
-    if (new URL(req.url).hostname === host) return dashboard(req, e);
-    if (
-      req.method !== "POST" ||
-      !e.WEBHOOK_SECRET ||
-      req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== e.WEBHOOK_SECRET
-    )
-      return new Response(null, { status: 403 });
+    const url = new URL(req.url);
+    const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+    const isDashboardHost = url.hostname === host || local || e.DEV === "1";
+    const isWebhook =
+      req.method === "POST" &&
+      !!e.WEBHOOK_SECRET &&
+      req.headers.get("X-Telegram-Bot-Api-Secret-Token") === e.WEBHOOK_SECRET;
+    if (isDashboardHost && !isWebhook) return dashboard(req, e);
+    if (!isWebhook) return new Response(null, { status: 403 });
     await update(e, await req.json());
     return new Response("ok");
   },
