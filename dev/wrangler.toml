@@ -1,0 +1,19 @@
+name = "tablet-control-local"
+main = "../src/worker.mjs"
+compatibility_date = "2026-03-01"
+workers_dev = false
+
+[vars]
+DEV = "1"
+ADMIN_ID = "1"
+WEBHOOK_SECRET = "dev-secret"
+
+[assets]
+directory = "../public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tablet-local"
+database_id = "00000000-0000-0000-0000-000000000001"

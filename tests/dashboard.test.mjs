@@ -74,3 +74,53 @@ test("dashboard: admin-only, expiring single-use code, origin, private response 
   await api("logout", {}, cookie);
   assert.equal((await api("overview", undefined, cookie)).status, 401);
 });
+
+test("dashboard: accepts fixed dev login code only in dev mode", async () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec(readFileSync(new URL("../db/schema.sql", import.meta.url), "utf8"));
+  const env = {
+    ADMIN_ID: "1",
+    DEV: "1",
+    WEBHOOK_SECRET: "secret",
+    DB: {
+      prepare(q) {
+        const stmt = db.prepare(q);
+        function bind(...args) {
+          return {
+            bind,
+            run: () => stmt.run(...args),
+            first: () => stmt.get(...args),
+            all: () => ({ results: stmt.all(...args) }),
+          };
+        }
+        return bind();
+      },
+      batch: (xs) => xs.map((x) => x.all()),
+    },
+  };
+  const base = "https://" + host;
+  const api = (path, body, cookie = "", origin = base) =>
+    worker.fetch(
+      new Request(base + "/api/" + path, {
+        method: body ? "POST" : "GET",
+        headers: { origin, cookie, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+      env,
+    );
+  const prod = await worker.fetch(
+    new Request(base + "/api/login", {
+      method: "POST",
+      headers: { origin: base, "Content-Type": "application/json" },
+      body: JSON.stringify({ code: "123456789012" }),
+    }),
+    { ...env, DEV: undefined },
+  );
+  assert.equal(prod.status, 401);
+  const r = await api("login", { code: "123456789012" });
+  assert.equal(r.status, 200);
+  const cookie = r.headers.get("set-cookie").split(";")[0];
+  const view = await api("overview", undefined, cookie);
+  assert.equal(view.status, 200);
+  assert.deepEqual((await view.json()).users, []);
+});

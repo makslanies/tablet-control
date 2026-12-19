@@ -1,7 +1,8 @@
 {
   "private": true,
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "dev": "wrangler d1 execute tablet-local --config dev/wrangler.toml --local --file db/schema.sql && wrangler dev --config dev/wrangler.toml --local --ip 127.0.0.1 --port 8787"
   },
   "devDependencies": {
     "wrangler": "^4.176.0"
