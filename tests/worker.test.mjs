@@ -102,9 +102,9 @@ test("кнопки, выбор нескольких времён, защита �
   await tap("1 таблетка");
   await tap("09:00");
   await msg(1, "21:30");
-  await tap("Далее");
+  await tap("Выбрать дни недели");
   await tap("Будни");
-  await tap("Далее");
+  await tap("Проверить перед сохранением");
   const save = key("✅");
   const count = () => db.prepare("SELECT count(*) n FROM plans").get().n;
   assert.equal(count(), 0);
@@ -124,7 +124,7 @@ test("кнопки, выбор нескольких времён, защита �
   await tap("Очистить");
   await tap("Пн");
   await tap("Ср");
-  await tap("Далее");
+  await tap("Проверить перед сохранением");
   await tap("✅");
   const plan = db.prepare("SELECT * FROM plans WHERE id=2").get();
   assert.equal(plan.days, 5);
@@ -383,9 +383,9 @@ test("полторы таблетки кнопкой и текстом, спис
   await msg(1, "Тест");
   await tap("1½ таблетки");
   await tap("09:00");
-  await tap("Далее");
+  await tap("Выбрать дни недели");
   await tap("Ежедневно");
-  await tap("Далее");
+  await tap("Проверить перед сохранением");
   await tap("Сохранить");
   assert.equal(db.prepare("SELECT units FROM plans").get().units, 1.5);
   await msg(1, "📅 Расписание");
@@ -446,9 +446,9 @@ test("черновик переживает навигацию и отказ з�
   await tap("09:00");
   await msg(1, "📅 Расписание");
   await tap("Продолжить");
-  await tap("Далее");
+  await tap("Выбрать дни недели");
   await tap("Будни");
-  await tap("Далее");
+  await tap("Проверить перед сохранением");
   await msg(1, "📖 История");
   await msg(1, "🏠 Меню");
   await tap("Продолжить");

@@ -71,7 +71,7 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
     inline(
       "📝 Есть несохранённое назначение для " +
         saved.who +
-        ". Напоминания по черновику не запущены. Продолжите и нажмите «Сохранить».",
+        ". Нажмите «Продолжить». Кнопка «✅ Сохранить» появится после выбора времени и дней недели.",
       [
         [button("Продолжить", draft.token + ":resume")],
         [button("Удалить черновик", draft.token + ":cancel")],
@@ -220,7 +220,7 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
       s,
       (s.plan
         ? "Изменение #" + s.plan
-        : "📝 Черновик. Для запуска нажмите «Сохранить»") +
+        : "📝 Последний шаг · Проверьте назначение") +
         "\n" +
         s.who +
         "\n" +
@@ -235,8 +235,13 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
         course(s.starts, s.ends) +
         (s.plan
           ? "\nПосле изменения прежние неподтверждённые напоминания этого назначения прекратятся."
-          : ""),
-      [...rows, [["📆 Срок курса", "course"]], [["✅ Сохранить", "save"]]],
+          : "") +
+        "\n\nЧтобы применить изменения, нажмите «✅ Сохранить назначение» под этим сообщением.",
+      [
+        ...rows,
+        [["📆 Срок курса", "course"]],
+        [["✅ Сохранить назначение", "save"]],
+      ],
     );
   }
   if (/^(edit|remove|pause|resume|stock):\d+$/.test(data)) {
@@ -548,15 +553,17 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
         4,
       ),
     ];
-    if (s.days)
-      rows.push([
-        ["Далее →", "next"],
-        ["Очистить", "0"],
-      ]);
+    if (s.days) {
+      rows.unshift([["Проверить перед сохранением →", "next"]]);
+      rows.push([["Очистить дни", "0"]]);
+    }
     return prompt(
       s,
       "Выберите дни приёма · МСК\n" +
-        (dayLabel(s.days) || "Дни пока не выбраны"),
+        (dayLabel(s.days) || "Дни пока не выбраны") +
+        (s.days
+          ? "\nНажмите «Проверить перед сохранением →». На следующем экране появится кнопка «✅ Сохранить назначение»."
+          : ""),
       rows,
     );
   }
@@ -566,15 +573,16 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
     hours.map((h) => [(s.slots.includes(h) ? "✓ " : "") + h, h.slice(0, 2)]),
     4,
   );
-  if (s.slots.length)
-    rows.unshift([
-      ["Далее →", "done"],
-      ["Очистить", "clear"],
-    ]);
+  if (s.slots.length) {
+    rows.unshift([["Выбрать дни недели →", "done"]]);
+    rows.push([["Очистить время", "clear"]]);
+  }
   return prompt(
     s,
     summary +
-      "\nВыберите одно или несколько времён. Для точного времени отправьте, например, 08:30.",
+      (s.slots.length
+        ? "\nДобавьте ещё время или нажмите «Выбрать дни недели →». Сохранить назначение можно после выбора дней."
+        : "\nВыберите время кнопкой или отправьте его сообщением, например 08:30."),
     rows,
   );
 }
