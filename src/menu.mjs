@@ -497,6 +497,7 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
         return main("Введите время в формате 08:30.");
       return review({ ...s, slots: [slot] });
     }
+    if (value === "daily" && s.slots.length) return review({ ...s, days: 127 });
     if (value === "done" && s.slots.length) {
       s.step = "days";
       s.days = 0;
@@ -544,7 +545,7 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
   if (s.step === "days") {
     const rows = [
       [
-        ["Ежедневно", "127"],
+        ["Каждый день", "127"],
         ["Будни", "31"],
         ["Выходные", "96"],
       ],
@@ -574,14 +575,17 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
     4,
   );
   if (s.slots.length) {
-    rows.unshift([["Выбрать дни недели →", "done"]]);
+    rows.unshift(
+      [["Каждый день", "daily"]],
+      [["Выбрать дни недели →", "done"]],
+    );
     rows.push([["Очистить время", "clear"]]);
   }
   return prompt(
     s,
     summary +
       (s.slots.length
-        ? "\nДобавьте ещё время или нажмите «Выбрать дни недели →». Сохранить назначение можно после выбора дней."
+        ? "\nМожно добавить ещё время. Затем нажмите «Каждый день» или выберите отдельные дни недели."
         : "\nВыберите время кнопкой или отправьте его сообщением, например 08:30."),
     rows,
   );

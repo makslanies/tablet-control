@@ -384,7 +384,7 @@ test("полторы таблетки кнопкой и текстом, спис
   await tap("1½ таблетки");
   await tap("09:00");
   await tap("Выбрать дни недели");
-  await tap("Ежедневно");
+  await tap("Каждый день");
   await tap("Проверить перед сохранением");
   await tap("Сохранить");
   assert.equal(db.prepare("SELECT units FROM plans").get().units, 1.5);
@@ -468,4 +468,27 @@ test("черновик переживает навигацию и отказ з�
     "Тест — ¼ таблетки",
   );
   assert.equal(db.prepare("SELECT count(*) n FROM dialogs").get().n, 0);
+});
+test("Каждый день сразу после выбора нескольких времён", async (t) => {
+  const { db, msg, tap } = controls(t);
+  await msg(2, "/start");
+  await msg(1, "➕ Назначить");
+  await tap("Аня");
+  await msg(1, "Тест");
+  await tap("1 таблетка");
+  await tap("09:00");
+  await msg(1, "21:30");
+  await tap("Каждый день");
+  assert.equal(db.prepare("SELECT count(*) n FROM plans").get().n, 0);
+  await tap("Сохранить назначение");
+  assert.deepEqual(
+    db
+      .prepare("SELECT slot,days FROM plans ORDER BY slot")
+      .all()
+      .map((r) => [r.slot, r.days]),
+    [
+      ["09:00", 127],
+      ["21:30", 127],
+    ],
+  );
 });
