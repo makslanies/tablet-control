@@ -30,3 +30,9 @@ npx wrangler deploy --dry-run
 Worker использует секреты `BOT_TOKEN`, `WEBHOOK_SECRET` и `ADMIN_ID`. Локально храните их в `.dev.vars`, в Cloudflare задавайте через `npx wrangler secret put ИМЯ`. Не добавляйте секреты в Git.
 
 Для проверки подключения выполните `node --env-file=.dev.vars scripts/telegram.mjs`. Аргумент `--menu-only` обновляет меню Telegram, а URL опубликованного Worker в качестве аргумента устанавливает вебхук.
+
+## Дашборд
+
+[Tablet Control](https://tabletcontrol.2x2.ceo) показывает главному аккаунту приёмы, назначения, историю за 30 дней и запасы. Изменения вносятся через Telegram. Для входа запросите код кнопкой «📊 Дашборд» в боте. Код действует пять минут, сеанс — семь дней.
+
+В `public/` находятся интерфейс, манифест и service worker. Модуль `src/dashboard.mjs` обслуживает API. Для базы с уже применёнными миграциями 001 и 002 добавьте 003_dashboard.sql. На VOLY она уже применена. При смене домена обновите имя хоста в модуле и маршрут в wrangler.toml.

@@ -1,3 +1,4 @@
+import { dashboard, host, issueCode } from "./dashboard.mjs";
 import { helpButton, instructions } from "./help.mjs";
 import { units, course, reminders, midnight } from "./care.mjs";
 import { menu, keyboard, dayLabel } from "./menu.mjs";
@@ -36,6 +37,24 @@ async function update(e, u) {
   const snooze = /^later:(\d+):(15|30|60)$/.exec(event);
   const skip = /^(skip|omit|cancelSkip):(\d+)$/.exec(event);
   const raw = cb ? "" : m.text?.trim() || "";
+  if (admin && ["/start dashboard", "📊 Дашборд", "/dashboard"].includes(raw)) {
+    const code = await issueCode(e);
+    return api(e, "sendMessage", {
+      chat_id: id,
+      text:
+        "Код для входа на https://" +
+        host +
+        "\n\n<code>" +
+        code +
+        "</code>\n\nДействует 5 минут и только один раз. Не передавайте код другим людям.",
+      parse_mode: "HTML",
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: "Скопировать код", copy_text: { text: code } }],
+        ],
+      },
+    });
+  }
   if (raw === helpButton || raw === "/help") {
     if (!admin) {
       const canceled = await db(
@@ -461,6 +480,7 @@ export default {
     return tick(e);
   },
   async fetch(req, e) {
+    if (new URL(req.url).hostname === host) return dashboard(req, e);
     if (
       req.method !== "POST" ||
       !e.WEBHOOK_SECRET ||

@@ -3,6 +3,11 @@ account_id = "50fdb59b7724b696fd809ca810e34278"
 main = "src/worker.mjs"
 compatibility_date = "2026-03-01"
 workers_dev = true
+routes = [{ pattern = "tabletcontrol.2x2.ceo", custom_domain = true }]
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
 [triggers]
 crons = ["* * * * *"]
 [[d1_databases]]

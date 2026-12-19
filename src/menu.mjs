@@ -16,6 +16,7 @@ export function keyboard(admin) {
       ? [
           [add, list],
           [users, historyButton],
+          ["📊 Дашборд"],
           [home, helpButton],
         ]
       : [

@@ -21,3 +21,5 @@ BEGIN
  warn=CASE WHEN balance>threshold AND round(balance-(SELECT units FROM plans WHERE id=NEW.plan),4)<=threshold THEN 0 ELSE warn END
  WHERE uid=NEW.uid AND drug=NEW.drug AND (SELECT units FROM plans WHERE id=NEW.plan)>0;
 END;
+CREATE TABLE IF NOT EXISTS web_access (digest TEXT PRIMARY KEY, admin TEXT NOT NULL, kind TEXT NOT NULL, expires INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS access_expiry ON web_access(expires);
