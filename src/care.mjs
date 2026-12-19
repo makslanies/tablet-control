@@ -17,6 +17,8 @@ export function parseDate(s) {
   return date(t) === s ? t : null;
 }
 export function units(q) {
+  if (q === "¼ таблетки") return 0.25;
+  if (q === "¾ таблетки") return 0.75;
   if (q === "½ таблетки") return 0.5;
   if (q === "1½ таблетки") return 1.5;
   const m =

@@ -33,7 +33,16 @@ const quantities = [
   "2 таблетки",
   "3 таблетки",
   "1½ таблетки",
+  "¼ таблетки",
+  "¾ таблетки",
 ];
+function normalizeQuantity(text) {
+  if (/^(?:¼|1\/4|0[.,]25)(?:\s*таблетки)?$/i.test(text)) return "¼ таблетки";
+  if (/^(?:¾|3\/4|0[.,]75)(?:\s*таблетки)?$/i.test(text)) return "¾ таблетки";
+  if (/^1(?:[.,]5|\s*½|\s+1\/2)(?:\s*таблетки)?$/i.test(text))
+    return "1½ таблетки";
+  return text;
+}
 const hours = Array.from(
   { length: 24 },
   (_, i) => String((i + 6) % 24).padStart(2, "0") + ":00",
@@ -443,11 +452,7 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
     );
   }
   if (s.step === "qty") {
-    const qty = data
-      ? quantities[value]
-      : /^1(?:[.,]5|\s*½|\s+1\/2)(?:\s*таблетки)?$/i.test(text)
-        ? "1½ таблетки"
-        : text;
+    const qty = data ? quantities[value] : normalizeQuantity(text);
     if (!qty || qty.length > 60 || /[|\n]/.test(qty))
       return main("Укажите количество одной строкой до 60 символов без |.");
     if (s.plan) return review({ ...s, qty });

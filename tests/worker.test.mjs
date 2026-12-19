@@ -405,3 +405,34 @@ test("полторы таблетки кнопкой и текстом, спис
   await press(2, "take:1");
   assert.equal(db.prepare("SELECT balance FROM inventory").get().balance, 8.5);
 });
+for (const [fraction, amount, input] of [
+  ["¼", 0.25, "1/4"],
+  ["¾", 0.75, "0,75"],
+]) {
+  test(fraction + " таблетки: кнопка, ручной ввод и списание", async (t) => {
+    const { db, msg, tap, press, e } = controls(t);
+    await msg(2, "/start");
+    await msg(1, "/add 2 09:00 Тест | 1 таблетка");
+    for (const useButton of [true, false]) {
+      await msg(1, "📅 Расписание");
+      await tap("Изменить #1");
+      await tap("Количество");
+      if (useButton) await tap(fraction + " таблетки");
+      else await msg(1, input);
+      await tap("Сохранить");
+      const plan = db.prepare("SELECT * FROM plans").get();
+      assert.equal(plan.units, amount);
+      assert.equal(plan.label, "Тест — " + fraction + " таблетки");
+    }
+    await msg(1, "📅 Расписание");
+    await tap("Запас #1");
+    await tap("10 табл.");
+    await tap("Записать");
+    await tick(e, db.prepare("SELECT due FROM plans").get().due);
+    await press(2, "take:1");
+    assert.equal(
+      db.prepare("SELECT balance FROM inventory").get().balance,
+      10 - amount,
+    );
+  });
+}
