@@ -436,3 +436,36 @@ for (const [fraction, amount, input] of [
     );
   });
 }
+test("черновик переживает навигацию и отказ записи в D1", async (t) => {
+  const { db, msg, tap, press, e, sent } = controls(t);
+  await msg(2, "/start");
+  await msg(1, "➕ Назначить");
+  await tap("Аня");
+  await msg(1, "Тест");
+  await tap("¼ таблетки");
+  await tap("09:00");
+  await msg(1, "📅 Расписание");
+  await tap("Продолжить");
+  await tap("Далее");
+  await tap("Будни");
+  await tap("Далее");
+  await msg(1, "📖 История");
+  await msg(1, "🏠 Меню");
+  await tap("Продолжить");
+  const batch = e.DB.batch;
+  e.DB.batch = () => {
+    throw Error("D1 offline");
+  };
+  await tap("Сохранить");
+  assert.match(sent.at(-1).text, /Не удалось подтвердить запись/);
+  e.DB.batch = batch;
+  await msg(1, "/start");
+  await tap("Продолжить");
+  await tap("Сохранить");
+  assert.match(sent.at(-1).text, /✅ Сохранено/);
+  assert.equal(
+    db.prepare("SELECT label FROM plans").get().label,
+    "Тест — ¼ таблетки",
+  );
+  assert.equal(db.prepare("SELECT count(*) n FROM dialogs").get().n, 0);
+});

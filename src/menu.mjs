@@ -56,8 +56,36 @@ function grid(items, width) {
 export async function menu({ db, reply, id, admin, text, data, now }) {
   const main = (msg) => reply(msg, keyboard(admin));
   const reset = () => db("DELETE FROM dialogs WHERE uid=?", id).run();
+  const button = (text, callback_data) => ({ text, callback_data });
+  const inline = (msg, rows) => reply(msg, { inline_keyboard: rows });
+  const draft = admin
+    ? await db(
+        "SELECT * FROM dialogs WHERE uid=? AND expires>?",
+        id,
+        now,
+      ).first()
+    : null;
+  const saved = draft ? JSON.parse(draft.state) : null;
+  const pending = saved?.who && saved?.screen;
+  const offer = () =>
+    inline(
+      "📝 Есть несохранённое назначение для " +
+        saved.who +
+        ". Напоминания по черновику не запущены. Продолжите и нажмите «Сохранить».",
+      [
+        [button("Продолжить", draft.token + ":resume")],
+        [button("Удалить черновик", draft.token + ":cancel")],
+      ],
+    );
+  if (
+    pending &&
+    (data === "home" ||
+      text === home ||
+      ["/start", "/menu", users, add, "/users", "/add"].includes(text) ||
+      /^(edit|remove|pause|resume|stock|user):/.test(data))
+  )
+    return offer();
   if (text === home || text === "/start" || text === "/menu") {
-    if (admin) await reset();
     return main(
       admin
         ? "Выберите действие. Время московское."
@@ -67,22 +95,20 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
     );
   }
   const showList = text === list || text === "/list";
-  const button = (text, callback_data) => ({ text, callback_data });
-  const inline = (msg, rows) => reply(msg, { inline_keyboard: rows });
   if (text === historyButton || data.startsWith("hist:")) {
-    if (admin) await reset();
-    return history({ db, admin, id, data, now, inline, button, main });
+    await history({ db, admin, id, data, now, inline, button, main });
+    if (pending && !data) return offer();
+    return;
   }
   if (!admin && !showList)
     return main("Выберите «📅 Расписание», чтобы увидеть свои назначения.");
   if (showList) {
-    if (admin) await reset();
     const { results } = await db(
       "SELECT p.*,u.name,i.balance,i.threshold FROM plans p LEFT JOIN users u ON u.uid=p.uid LEFT JOIN inventory i ON i.uid=p.uid AND i.drug=p.drug WHERE p.uid=? OR ? ORDER BY p.uid,p.slot",
       id,
       +admin,
     ).all();
-    if (!results.length) return main("Пока нет назначений.");
+    if (!results.length && !pending) return main("Пока нет назначений.");
     for (const page of grid(results, 5)) {
       const lines = page.map(
         (p) =>
@@ -123,14 +149,13 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
         ]);
       else await main(msg);
     }
+    if (pending) return offer();
     return;
   }
   if (data === "home") {
-    await reset();
     return main("Главное меню");
   }
   if ([users, add, "/users", "/add"].includes(text)) {
-    await reset();
     const { results } = await db(
       "SELECT * FROM users WHERE uid<>? ORDER BY name",
       id,
@@ -147,7 +172,6 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
     return;
   }
   if (text.startsWith("/")) {
-    await reset();
     return text;
   }
   async function prompt(state, msg, rows = []) {
@@ -156,14 +180,14 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
       "INSERT OR REPLACE INTO dialogs VALUES(?,?,?,?)",
       id,
       token,
-      JSON.stringify(state),
-      now + 30,
+      JSON.stringify(state.who ? { ...state, screen: { msg, rows } } : state),
+      now + (state.who ? 1440 : 30),
     ).run();
     return inline(msg, [
       ...rows.map((row) =>
         row.map(([title, value]) => button(title, token + ":" + value)),
       ),
-      [button("✖ Отмена", "home")],
+      [button("✖ Отмена", token + ":cancel")],
     ]);
   }
   if (/^user:\d+$/.test(data)) {
@@ -194,7 +218,9 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
       : [];
     return prompt(
       s,
-      (s.plan ? "Изменение #" + s.plan : "Проверьте назначение") +
+      (s.plan
+        ? "Изменение #" + s.plan
+        : "📝 Черновик. Для запуска нажмите «Сохранить»") +
         "\n" +
         s.who +
         "\n" +
@@ -307,15 +333,17 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
       [[["Да, отменить приём", "delete"]]],
     );
   }
-  const draft = await db(
-    "SELECT * FROM dialogs WHERE uid=? AND expires>?",
-    id,
-    now,
-  ).first();
   const [token, value] = data.split(":");
+  if (pending && data && token !== draft.token) return offer();
   if (!draft || (data && token !== draft.token))
     return main("Выберите действие в меню или используйте последние кнопки.");
-  const s = JSON.parse(draft.state);
+  const { screen, ...s } = saved;
+  if (value === "cancel") {
+    await db("DELETE FROM dialogs WHERE uid=? AND token=?", id, token).run();
+    return main("Действие отменено.");
+  }
+  if (value === "resume" && screen) return prompt(s, screen.msg, screen.rows);
+
   if (s.step === "pause" && value === "apply") {
     await reset();
     await db("UPDATE plans SET paused=? WHERE id=?", s.paused, s.plan).run();
@@ -498,6 +526,7 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
           : null;
     if (!command)
       return main("Подтвердите действие кнопкой или вернитесь в меню.");
+    if (typeof command === "object") return { ...command, saveToken: token };
     const result = await db(
       "DELETE FROM dialogs WHERE uid=? AND token=?",
       id,
