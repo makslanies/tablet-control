@@ -24,7 +24,11 @@ if (url && url !== "--menu-only") {
   console.log("Verified", (await call("getWebhookInfo")).url === url);
 }
 if (process.argv.includes("--menu-only")) {
-  const commands = [{command:"start",description:"🏠 Открыть главное меню"},{command:"list",description:"📅 Расписание"}];
-  await call("setMyCommands",{commands});
-  console.log((await call("getMyCommands")).map(c=>c.command));
+  const commands = [
+    { command: "start", description: "🏠 Открыть главное меню" },
+    { command: "list", description: "📅 Расписание" },
+    { command: "help", description: "📘 Инструкция" },
+  ];
+  await call("setMyCommands", { commands });
+  console.log((await call("getMyCommands")).map((c) => c.command));
 }

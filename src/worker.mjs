@@ -1,3 +1,4 @@
+import { helpButton, instructions } from "./help.mjs";
 import { units, course, reminders, midnight } from "./care.mjs";
 import { menu, keyboard, dayLabel } from "./menu.mjs";
 const minute = () => Math.floor(Date.now() / 60000);
@@ -35,6 +36,20 @@ async function update(e, u) {
   const snooze = /^later:(\d+):(15|30|60)$/.exec(event);
   const skip = /^(skip|omit|cancelSkip):(\d+)$/.exec(event);
   const raw = cb ? "" : m.text?.trim() || "";
+  if (raw === helpButton || raw === "/help") {
+    if (!admin) {
+      const canceled = await db(
+        "DELETE FROM skip_input WHERE uid=? AND expires>=? RETURNING dose",
+        id,
+        minute(),
+      ).first();
+      if (canceled)
+        return reply(
+          "Ввод причины отменён. Пропуск не отмечен.\n\n" + instructions(false),
+        );
+    }
+    return reply(instructions(admin));
+  }
   const answer = (text) =>
     api(e, "answerCallbackQuery", { callback_query_id: cb.id, text });
   if (snooze) {

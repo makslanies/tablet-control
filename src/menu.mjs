@@ -1,3 +1,4 @@
+import { helpButton } from "./help.mjs";
 import { course, parseDate, midnight, date, units } from "./care.mjs";
 import { history, historyButton } from "./history.mjs";
 const weekdays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
@@ -12,8 +13,15 @@ const add = "➕ Назначить",
 export function keyboard(admin) {
   return {
     keyboard: (admin
-      ? [[add, list], [users, historyButton], [home]]
-      : [[list, historyButton], [home]]
+      ? [
+          [add, list],
+          [users, historyButton],
+          [home, helpButton],
+        ]
+      : [
+          [list, historyButton],
+          [home, helpButton],
+        ]
     ).map((row) => row.map((text) => ({ text }))),
     resize_keyboard: true,
     is_persistent: true,
