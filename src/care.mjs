@@ -18,6 +18,7 @@ export function parseDate(s) {
 }
 export function units(q) {
   if (q === "½ таблетки") return 0.5;
+  if (q === "1½ таблетки") return 1.5;
   const m =
     /^(\d+(?:[.,]\d{1,4})?)\s*(?:таблет(?:ка|ок|ки)|таб\.?|шт\.?)$/i.exec(q);
   return m ? Number(m[1].replace(",", ".")) || null : null;

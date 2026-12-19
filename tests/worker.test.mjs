@@ -375,3 +375,33 @@ test("инструкция не отмечает пропуск и не меня
   await msg(1, "Тест");
   assert.match(sent.at(-1).text, /Количество на один приём/);
 });
+test("полторы таблетки кнопкой и текстом, списание 1,5", async (t) => {
+  const { db, msg, tap, press, e } = controls(t);
+  await msg(2, "/start");
+  await msg(1, "➕ Назначить");
+  await tap("Аня");
+  await msg(1, "Тест");
+  await tap("1½ таблетки");
+  await tap("09:00");
+  await tap("Далее");
+  await tap("Ежедневно");
+  await tap("Далее");
+  await tap("Сохранить");
+  assert.equal(db.prepare("SELECT units FROM plans").get().units, 1.5);
+  await msg(1, "📅 Расписание");
+  await tap("Изменить #1");
+  await tap("Количество");
+  await msg(1, "1,5");
+  await tap("Сохранить");
+  assert.equal(
+    db.prepare("SELECT label FROM plans").get().label,
+    "Тест — 1½ таблетки",
+  );
+  await msg(1, "📅 Расписание");
+  await tap("Запас #1");
+  await tap("10 табл.");
+  await tap("Записать");
+  await tick(e, db.prepare("SELECT due FROM plans").get().due);
+  await press(2, "take:1");
+  assert.equal(db.prepare("SELECT balance FROM inventory").get().balance, 8.5);
+});

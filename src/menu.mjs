@@ -27,7 +27,13 @@ export function keyboard(admin) {
     is_persistent: true,
   };
 }
-const quantities = ["½ таблетки", "1 таблетка", "2 таблетки", "3 таблетки"];
+const quantities = [
+  "½ таблетки",
+  "1 таблетка",
+  "2 таблетки",
+  "3 таблетки",
+  "1½ таблетки",
+];
 const hours = Array.from(
   { length: 24 },
   (_, i) => String((i + 6) % 24).padStart(2, "0") + ":00",
@@ -437,7 +443,11 @@ export async function menu({ db, reply, id, admin, text, data, now }) {
     );
   }
   if (s.step === "qty") {
-    const qty = data ? quantities[value] : text;
+    const qty = data
+      ? quantities[value]
+      : /^1(?:[.,]5|\s*½|\s+1\/2)(?:\s*таблетки)?$/i.test(text)
+        ? "1½ таблетки"
+        : text;
     if (!qty || qty.length > 60 || /[|\n]/.test(qty))
       return main("Укажите количество одной строкой до 60 символов без |.");
     if (s.plan) return review({ ...s, qty });
