@@ -1,12 +1,32 @@
-const cacheName = "tablet-shell-v1";
+const cacheName = "tablet-shell-v3";
 const shell = [
   "/",
-  "/style.css",
-  "/app.js",
   "/manifest.webmanifest",
-  "/180.png",
-  "/192.png",
-  "/512.png",
+  "/css/base.css",
+  "/css/controls.css",
+  "/css/panel.css",
+  "/css/responsive.css",
+  "/css/editor.css",
+  "/img/hero.svg",
+  "/icons/180.png",
+  "/icons/192.png",
+  "/icons/512.png",
+  "/js/main.js",
+  "/js/session.js",
+  "/js/store.js",
+  "/js/ui/format.js",
+  "/js/ui/html.js",
+  "/js/views/common.js",
+  "/js/views/history.js",
+  "/js/views/index.js",
+  "/js/views/overview.js",
+  "/js/views/plans.js",
+  "/js/views/stock.js",
+  "/js/views/users.js",
+  "/js/editor/actions.js",
+  "/js/editor/dialog.js",
+  "/js/editor/forms.js",
+  "/js/editor/submit.js",
 ];
 self.oninstall = (e) =>
   e.waitUntil(

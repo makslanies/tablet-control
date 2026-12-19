@@ -1,30 +1,6 @@
-export const midnight = (t) => t - ((t + 180) % 1440);
-export const date = (t) =>
-  new Date((t + 180) * 60000)
-    .toISOString()
-    .slice(0, 10)
-    .split("-")
-    .reverse()
-    .join(".");
-export const course = (a, b) =>
-  a == null && b == null
-    ? "Без ограничения"
-    : (a == null ? "" : "с " + date(a)) + (b == null ? "" : " по " + date(b));
-export function parseDate(s) {
-  const m = /^(\d\d)\.(\d\d)\.(\d{4})$/.exec(s);
-  if (!m) return null;
-  const t = Date.UTC(+m[3], +m[2] - 1, +m[1]) / 60000 - 180;
-  return date(t) === s ? t : null;
-}
-export function units(q) {
-  if (q === "¼ таблетки") return 0.25;
-  if (q === "¾ таблетки") return 0.75;
-  if (q === "½ таблетки") return 0.5;
-  if (q === "1½ таблетки") return 1.5;
-  const m =
-    /^(\d+(?:[.,]\d{1,4})?)\s*(?:таблет(?:ка|ок|ки)|таб\.?|шт\.?)$/i.exec(q);
-  return m ? Number(m[1].replace(",", ".")) || null : null;
-}
+import { midnight } from "../lib/time.mjs";
+
+// Админу: просроченные приёмы, низкий запас и вечерняя сводка.
 export async function reminders({ db, send, admin, now, stamp }) {
   const day = midnight(now);
   // Claims expire on failed deliveries. Only one invocation sends each alert.

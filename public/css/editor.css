@@ -1,0 +1,105 @@
+.actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.actions button,
+.small {
+  min-height: 34px;
+  padding: 6px 11px;
+  font-size: 13px;
+}
+.toolbar {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+.toolbar .primary,
+.toolbar button {
+  width: auto;
+  display: inline-block;
+}
+#editor {
+  width: min(480px, 94vw);
+}
+#form h2 {
+  margin: 0 0 6px;
+}
+#form label {
+  margin: 18px 0 6px;
+}
+#form input,
+#form select {
+  letter-spacing: normal;
+  font-size: 16px;
+  max-width: 100%;
+  width: 100%;
+}
+#form input:disabled,
+#form select:disabled {
+  background: #f3f5f2;
+  cursor: not-allowed;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#form .chip {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 6px 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#form .chip input {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+}
+.times {
+  display: grid;
+  gap: 6px;
+}
+.times div {
+  display: flex;
+  gap: 6px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 24px;
+}
+.buttons .primary {
+  flex: 1;
+}
+.danger {
+  color: #a3361a;
+  border-color: #f1c7b8;
+}
+.form-error {
+  color: #a3361a;
+  margin: 14px 0 0;
+}
+.times div:only-child button {
+  display: none;
+}
+@media (max-width: 560px) {
+  .row {
+    flex-wrap: wrap;
+  }
+  .actions {
+    width: 100%;
+  }
+}

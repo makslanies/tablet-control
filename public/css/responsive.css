@@ -1,0 +1,99 @@
+@media (max-width: 720px) {
+  #login {
+    grid-template-columns: 1fr;
+    margin: 22px auto;
+    max-width: 440px;
+    border-radius: 22px;
+  }
+  .art {
+    padding: 26px 18px;
+    min-height: 135px;
+  }
+  .art h1 {
+    font-size: 23px;
+    letter-spacing: -0.9px;
+    margin-top: 8px;
+  }
+  .art .illustration {
+    left: auto;
+    right: -42px;
+    width: 210px;
+  }
+  #auth {
+    padding: 24px 20px;
+  }
+  label {
+    margin-top: 18px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 6px;
+  }
+  .brand img {
+    width: 30px;
+    border-radius: 9px;
+  }
+  header button,
+  nav button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  nav {
+    justify-content: space-between;
+    gap: 0;
+    margin-bottom: 14px;
+  }
+  .hero {
+    padding: 21px 16px;
+  }
+  .hero h2 {
+    font-size: 23px;
+  }
+  .hero div {
+    font-size: 13px;
+  }
+  .meter {
+    width: 76px;
+  }
+  .meter b {
+    font-size: 17px;
+  }
+  .days {
+    gap: 0;
+    padding: 6px;
+  }
+  .days button {
+    padding: 6px 2px;
+  }
+  .card {
+    padding: 12px 15px;
+  }
+  .row {
+    gap: 8px;
+  }
+  .tag {
+    font-size: 12px;
+  }
+  .title {
+    margin: 22px 0 15px;
+  }
+  .sub {
+    font-size: 13px;
+  }
+}
+@media (max-width: 380px) {
+  .art .illustration {
+    width: 170px;
+  }
+  .brand {
+    font-size: 15px;
+  }
+  header button,
+  nav button {
+    padding: 6px;
+    font-size: 11px;
+  }
+  .title {
+    flex-wrap: wrap;
+  }
+}

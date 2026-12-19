@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225">
+  <defs>
+    <g id="pill">
+      <rect
+        x="-19"
+        y="-29"
+        width="38"
+        height="58"
+        rx="19"
+        fill="#b7cfc2"
+      />
+      <rect
+        x="-19"
+        y="-33"
+        width="38"
+        height="58"
+        rx="19"
+        fill="white"
+      />
+      <path d="M-19 -5h38v11a19 19 0 0 1-38 0Z" fill="#ff9771" />
+    </g>
+  </defs>
+  <circle cx="206" cy="205" r="180" fill="#1e5148" />
+  <circle
+    cx="206"
+    cy="205"
+    r="143"
+    fill="none"
+    stroke="#477368"
+    stroke-dasharray="2 7"
+  />
+  <g transform="translate(152 134) rotate(-23)">
+    <rect
+      x="-75"
+      y="-125"
+      width="150"
+      height="250"
+      rx="24"
+      fill="#e1efe6"
+    />
+    <use href="#pill" x="-32" y="-73" />
+    <use href="#pill" x="32" y="-73" />
+    <use href="#pill" x="-32" y="1" />
+    <use href="#pill" x="32" y="1" />
+    <use href="#pill" x="-32" y="75" />
+    <use href="#pill" x="32" y="75" />
+  </g>
+  <g transform="translate(281 134)">
+    <circle cy="6" r="73" fill="#10342e" />
+    <circle r="73" fill="#d9fa88" />
+    <circle
+      r="58"
+      fill="none"
+      stroke="#133c36"
+      stroke-width="6"
+      stroke-dasharray="2 28.37"
+    />
+    <path
+      d="M0 -37V0L29 16"
+      stroke="#133c36"
+      stroke-width="8"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <circle r="7" fill="#133c36" />
+  </g>
+  <path
+    d="M315 8v32m-16-16h32M34 128v22m-11-11h22"
+    stroke="#d9fa88"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+</svg>

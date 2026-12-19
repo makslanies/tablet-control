@@ -1,0 +1,137 @@
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  --ink: #133c36;
+  --lime: #d9fa88;
+  --line: #e1e6df;
+  --mute: #5d706b;
+  color: var(--ink);
+  background: #f5f6f1;
+  font:
+    16px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+body {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.wrap {
+  max-width: 1080px;
+  width: 92%;
+  margin: auto;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  padding: 14px 0;
+}
+.bar,
+.brand,
+nav,
+.row,
+.days,
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+  gap: 9px;
+}
+.brand img {
+  width: 37px;
+  border-radius: 12px;
+}
+button,
+input,
+select,
+.primary {
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 10px 15px;
+  border-radius: 13px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+}
+button:hover,
+a:hover {
+  filter: brightness(0.94);
+}
+button:active {
+  transform: translateY(1px);
+}
+#logout {
+  margin-left: 4px;
+}
+#login {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 880px;
+  margin: 9vh auto;
+  background: white;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 12px 50px #133c360a;
+}
+.art,
+.hero {
+  background: var(--ink);
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+.art {
+  padding: 48px 40px 220px;
+}
+.art .illustration {
+  position: absolute;
+  width: 100%;
+  bottom: 0;
+  left: 0;
+}
+small {
+  font-size: 11px;
+  letter-spacing: 1.8px;
+  font-weight: bold;
+  color: var(--lime);
+}
+h1 {
+  font-size: clamp(29px, 4vw, 42px);
+  line-height: 1.08;
+  letter-spacing: -1.6px;
+}
+.art h1 {
+  margin-top: 20px;
+}
+#auth {
+  padding: 50px 38px;
+}
+p,
+footer,
+.sub {
+  color: var(--mute);
+  font-size: 14px;
+}
+p {
+  margin: 12px 0 22px;
+}

@@ -1,0 +1,50 @@
+.primary {
+  display: block;
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+  background: var(--ink);
+  color: white;
+  border: none;
+  padding: 14px;
+}
+label {
+  display: block;
+  margin: 30px 0 7px;
+  font-size: 14px;
+  font-weight: bold;
+}
+input {
+  width: 100%;
+  font-size: 17px;
+  cursor: text;
+  letter-spacing: 2px;
+  padding: 12px;
+}
+.enter {
+  background: var(--lime);
+  color: var(--ink);
+  margin-top: 12px;
+}
+.hint {
+  text-align: center;
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+dialog {
+  max-width: min(420px, 92vw);
+  border: 0;
+  border-radius: 22px;
+  padding: 26px;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #102e2977;
+}
+#error {
+  background: #ffe5d9;
+  color: #803613;
+  padding: 14px;
+  border-radius: 12px;
+  white-space: pre-line;
+}

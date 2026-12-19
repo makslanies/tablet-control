@@ -1,30 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DatabaseSync } from "node:sqlite";
-import { readFileSync } from "node:fs";
-import worker from "../src/worker.mjs";
-import { host } from "../src/dashboard.mjs";
+import worker from "../../src/worker.mjs";
+import { host } from "../../src/config.mjs";
+import { memoryDb, d1 } from "../helpers/web.mjs";
+
 test("dashboard: admin-only, expiring single-use code, origin, private response and logout", async (t) => {
-  const db = new DatabaseSync(":memory:");
-  db.exec(readFileSync(new URL("../db/schema.sql", import.meta.url), "utf8"));
+  const db = memoryDb();
   const env = {
     ADMIN_ID: "1",
     WEBHOOK_SECRET: "secret",
-    DB: {
-      prepare(q) {
-        const stmt = db.prepare(q);
-        function bind(...args) {
-          return {
-            bind,
-            run: () => stmt.run(...args),
-            first: () => stmt.get(...args),
-            all: () => ({ results: stmt.all(...args) }),
-          };
-        }
-        return bind();
-      },
-      batch: (xs) => xs.map((x) => x.all()),
-    },
+    DB: d1(db),
   };
   let code;
   t.mock.method(globalThis, "fetch", async (_, opts) => {
@@ -76,27 +61,12 @@ test("dashboard: admin-only, expiring single-use code, origin, private response 
 });
 
 test("dashboard: accepts fixed dev login code only in dev mode", async () => {
-  const db = new DatabaseSync(":memory:");
-  db.exec(readFileSync(new URL("../db/schema.sql", import.meta.url), "utf8"));
+  const db = memoryDb();
   const env = {
     ADMIN_ID: "1",
     DEV: "1",
     WEBHOOK_SECRET: "secret",
-    DB: {
-      prepare(q) {
-        const stmt = db.prepare(q);
-        function bind(...args) {
-          return {
-            bind,
-            run: () => stmt.run(...args),
-            first: () => stmt.get(...args),
-            all: () => ({ results: stmt.all(...args) }),
-          };
-        }
-        return bind();
-      },
-      batch: (xs) => xs.map((x) => x.all()),
-    },
+    DB: d1(db),
   };
   const base = "https://" + host;
   const api = (path, body, cookie = "", origin = base) =>
