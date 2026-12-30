@@ -73,6 +73,26 @@ select,
   font-weight: 600;
   min-height: 44px;
 }
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 46px;
+  background: white url("/img/chevron.svg") no-repeat right 12px center / 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+select:hover {
+  border-color: #b9c8c2;
+}
+select:focus-visible {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(19, 60, 54, 0.12);
+}
 button:hover,
 a:hover {
   filter: brightness(0.94);

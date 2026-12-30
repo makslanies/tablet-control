@@ -1,4 +1,4 @@
-const cacheName = "tablet-shell-v5";
+const cacheName = "tablet-shell-v6";
 const shell = [
   "/",
   "/manifest.webmanifest",
@@ -8,6 +8,7 @@ const shell = [
   "/css/responsive.css",
   "/css/editor.css",
   "/img/hero.svg",
+  "/img/chevron.svg",
   "/icons/180.png",
   "/icons/192.png",
   "/icons/512.png",
