@@ -6,12 +6,27 @@ import { plansView } from "./plans.js";
 import { historyView } from "./history.js";
 import { stockView } from "./stock.js";
 import { usersView } from "./users.js";
+import { drugsView } from "./drugs.js";
 
-const views = [overviewView, plansView, historyView, stockView, usersView];
+const views = [
+  overviewView,
+  plansView,
+  historyView,
+  stockView,
+  usersView,
+  drugsView,
+];
 
 export function render() {
   if (!app.state) return;
-  const tabs = ["Обзор", "Назначения", "История", "Запасы", "Участники"];
+  const tabs = [
+    "Обзор",
+    "Назначения",
+    "История",
+    "Запасы",
+    "Участники",
+    "Препараты",
+  ];
   $("heading").textContent = tabs[app.tab];
   document
     .querySelectorAll("nav button")

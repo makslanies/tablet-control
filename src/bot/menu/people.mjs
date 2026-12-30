@@ -1,4 +1,4 @@
-import { grid, home } from "./keyboard.mjs";
+import { drugRows, grid, home } from "./keyboard.mjs";
 
 // «👥 Участники» / «➕ Назначить»: выбор получателя.
 export async function choosePerson(ctx) {
@@ -30,6 +30,7 @@ export async function startDraft(ctx) {
   if (!u) return main("Участник не найден.");
   return prompt(
     { step: "name", uid: u.uid, who: u.name + " (" + u.uid + ")" },
-    u.name + " · Введите название препарата.",
+    u.name + " · Выберите препарат из списка или напишите новое название.",
+    await drugRows(db),
   );
 }

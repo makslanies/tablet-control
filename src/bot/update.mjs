@@ -7,6 +7,7 @@ import { keyboard } from "./menu/keyboard.mjs";
 import { sendLoginCode } from "./login.mjs";
 import { snoozeDose, skipDose, takeDose } from "./doses.mjs";
 import { applyAction } from "./assign.mjs";
+import { refill } from "./refill.mjs";
 
 // Обработка одного обновления Telegram (личные сообщения и нажатия кнопок).
 export async function update(e, u) {
@@ -45,6 +46,9 @@ export async function update(e, u) {
   if (snooze) return snoozeDose(ctx, snooze);
   if ((skip || (!admin && raw)) && (await skipDose(ctx, skip))) return;
   if (cb?.data?.startsWith("take:")) return takeDose(ctx);
+  if (cb?.data?.startsWith("refill:"))
+    await api(e, "answerCallbackQuery", { callback_query_id: cb.id });
+  if (await refill(ctx)) return;
 
   if (cb) await api(e, "answerCallbackQuery", { callback_query_id: cb.id });
   if (!admin && !cb && ["/start", "/menu", "🏠 Меню"].includes(raw))

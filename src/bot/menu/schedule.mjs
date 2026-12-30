@@ -5,7 +5,7 @@ import { dayLabel, grid, home } from "./keyboard.mjs";
 export async function showSchedule(ctx) {
   const { db, id, admin, now, main, button, inline, pending, offer } = ctx;
   const { results } = await db(
-    "SELECT p.*,u.name,i.balance,i.threshold FROM plans p LEFT JOIN users u ON u.uid=p.uid LEFT JOIN inventory i ON i.uid=p.uid AND i.drug=p.drug WHERE p.uid=? OR ? ORDER BY p.uid,p.slot",
+    "SELECT p.*,u.name,i.balance,i.threshold,i.days_left FROM plans p LEFT JOIN users u ON u.uid=p.uid LEFT JOIN stock i ON i.uid=p.uid AND i.drug=p.drug WHERE p.uid=? OR ? ORDER BY p.uid,p.slot",
     id,
     +admin,
   ).all();
@@ -26,7 +26,9 @@ export async function showSchedule(ctx) {
         (admin && p.balance != null
           ? " · Остаток " +
             p.balance +
-            " табл. · " +
+            " табл." +
+            (p.days_left != null ? " (~" + p.days_left + " дн.)" : "") +
+            " · " +
             (p.units ? "расход " + p.units : "⚠️ задайте расход")
           : ""),
     );

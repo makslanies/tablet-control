@@ -46,6 +46,36 @@ export async function dialog(ctx) {
       await reset();
       return main("Учёт отключён.");
     }
+    const plus =
+      /^add(\d+)$/.exec(value || "")?.[1] ??
+      /^\+\s*(\d{1,5}(?:[.,]\d{1,4})?)$/.exec(text)?.[1];
+    if (s.stocked && plus) {
+      const row = await db(
+        "UPDATE inventory SET balance=round(balance+?,4) WHERE uid=? AND drug=? RETURNING balance",
+        Number(plus.replace(",", ".")),
+        s.uid,
+        s.drug,
+      ).first();
+      await reset();
+      if (!row) return main("Учёт запаса уже отключён.");
+      const left = await db(
+        "SELECT days_left FROM stock WHERE uid=? AND drug=?",
+        s.uid,
+        s.drug,
+      ).first();
+      return main(
+        "💊 " +
+          s.drug +
+          " · пополнено на " +
+          plus.replace(",", ".") +
+          " · остаток " +
+          row.balance +
+          " табл." +
+          (left?.days_left != null
+            ? " Хватит примерно на " + left.days_left + " дн."
+            : ""),
+      );
+    }
     const parts = (
       s.amount && ["10", "20", "30", "60"].includes(value)
         ? [value, s.threshold, s.amount].join(" ")
@@ -60,15 +90,16 @@ export async function dialog(ctx) {
       !amount
     )
       return main(
-        "Укажите остаток, порог и расход больше нуля. Например, 30 5 1.",
+        "Укажите остаток, порог в днях и расход больше нуля. Например, 30 7 1. Чтобы пополнить, введите +30.",
       );
     return prompt(
       { ...s, step: "inventory", balance, threshold, amount },
       s.drug +
         " · общий остаток " +
         balance +
-        " · порог " +
+        " · предупредить за " +
         threshold +
+        " дн." +
         " · расход для #" +
         s.plan +
         " — " +

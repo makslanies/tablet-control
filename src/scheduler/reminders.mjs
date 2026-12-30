@@ -28,8 +28,16 @@ export async function reminders({ db, send, admin, now, stamp }) {
       console.error("Late alert failed", d.id);
     }
   }
+  // Порог в днях: warn=0 — нужно предупредить, 9999999999 — уже предупредили.
+  // Когда запаса снова хватает дольше порога, состояние сбрасывается.
+  await db(
+    "UPDATE inventory SET warn=NULL WHERE warn IS NOT NULL AND NOT EXISTS (SELECT 1 FROM stock s WHERE s.uid=inventory.uid AND s.drug=inventory.drug AND s.days_left<=s.threshold)",
+  ).run();
+  await db(
+    "UPDATE inventory SET warn=0 WHERE warn IS NULL AND EXISTS (SELECT 1 FROM stock s WHERE s.uid=inventory.uid AND s.drug=inventory.drug AND s.days_left<=s.threshold)",
+  ).run();
   const low = await db(
-    "UPDATE inventory SET warn=? WHERE rowid IN (SELECT rowid FROM inventory WHERE warn<=? LIMIT 3) RETURNING *, (SELECT name FROM users WHERE uid=inventory.uid) AS person",
+    "UPDATE inventory SET warn=? WHERE rowid IN (SELECT rowid FROM inventory WHERE warn<=? LIMIT 3) RETURNING *, (SELECT name FROM users WHERE uid=inventory.uid) AS person, (SELECT days_left FROM stock s WHERE s.uid=inventory.uid AND s.drug=inventory.drug) AS days_left",
     now + 3,
     now,
   ).all();
@@ -45,10 +53,12 @@ export async function reminders({ db, send, admin, now, stamp }) {
           item.drug +
           "\nОсталось " +
           item.balance +
-          " табл.",
+          " табл. — примерно на " +
+          item.days_left +
+          " дн.",
       );
       await db(
-        "UPDATE inventory SET warn=NULL WHERE uid=? AND drug=? AND warn=?",
+        "UPDATE inventory SET warn=9999999999 WHERE uid=? AND drug=? AND warn=?",
         item.uid,
         item.drug,
         now + 3,

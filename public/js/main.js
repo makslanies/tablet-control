@@ -4,6 +4,7 @@ import { render } from "./views/index.js";
 import { load, initSession } from "./session.js";
 import { act } from "./editor/actions.js";
 import { initSubmit } from "./editor/submit.js";
+import { updatePicker } from "./editor/picker.js";
 
 initSession();
 initSubmit();
@@ -18,6 +19,9 @@ $("panel").onclick = (e) => {
   render();
 };
 $("refresh").onclick = load;
+$("form").oninput = (e) => {
+  if (e.target.name === "drug") updatePicker(e.currentTarget);
+};
 $("editor").onclick = (e) => {
   const el = e.target.closest("button[data-act]");
   if (el) act(el.dataset, el);

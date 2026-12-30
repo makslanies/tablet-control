@@ -2,7 +2,8 @@ import { app } from "../store.js";
 import { $ } from "../ui/html.js";
 import { error, load } from "../session.js";
 import { send, formError, timeRow } from "./dialog.js";
-import { planForm, stockForm, userForm } from "./forms.js";
+import { drugForm, planForm, stockForm, userForm } from "./forms.js";
+import { updatePicker } from "./picker.js";
 
 // Кнопки с data-act: открыть форму, отметить приём, удалить запись.
 export async function act(b, el) {
@@ -21,6 +22,13 @@ export async function act(b, el) {
     form.querySelectorAll('[name="day"]').forEach((x) => (x.checked = true));
     return;
   }
+  if (b.act === "drug-pick") {
+    form.drug.value = b.name;
+    return updatePicker(form);
+  }
+  if (b.act === "drug-new") return drugForm();
+  if (b.act === "drug-edit")
+    return drugForm(app.state.drugs.find((d) => String(d.id) === b.id));
   if (b.act === "plan-new") return planForm();
   if (b.act === "plan-edit")
     return planForm(app.state.plans.find((p) => String(p.id) === b.id));
@@ -43,18 +51,35 @@ export async function act(b, el) {
       });
       return load();
     }
+    if (b.act === "stock-add") {
+      const n = prompt(
+        "Сколько таблеток добавить к остатку «" + b.drug + "»?",
+        "30",
+      );
+      if (n == null) return;
+      const amount = Number(n.replace(",", "."));
+      if (!(amount > 0)) return error("Введите число больше нуля");
+      await send("stock/add", { uid: Number(b.uid), drug: b.drug, amount });
+      return load();
+    }
     if (b.act === "remove") {
       const what = {
         plan: "Удалить назначение? Напоминания по нему прекратятся, история сохранится.",
         stock: "Отключить учёт запаса?",
+        drug: "Удалить препарат из списка?",
         user: "Удалить участника? Все его назначения и учёт запасов будут удалены, история сохранится.",
       }[app.editor.kind];
       if (!confirm(what)) return;
       await send(
-        { plan: "plans/delete", stock: "stock/delete", user: "users/delete" }[
-          app.editor.kind
-        ],
-        app.editor.kind === "plan" ? { id: app.editor.id } : app.editor,
+        {
+          plan: "plans/delete",
+          stock: "stock/delete",
+          user: "users/delete",
+          drug: "drugs/delete",
+        }[app.editor.kind],
+        ["plan", "drug"].includes(app.editor.kind)
+          ? { id: app.editor.id }
+          : app.editor,
       );
       $("editor").close();
       return load();

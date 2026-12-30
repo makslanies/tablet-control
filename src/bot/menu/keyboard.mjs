@@ -1,5 +1,6 @@
 import { helpButton } from "../help.mjs";
 import { historyButton } from "../history.mjs";
+import { stockButton } from "../refill.mjs";
 
 // Кнопки, подписи и справочники меню бота.
 export const weekdays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
@@ -20,10 +21,7 @@ export function keyboard(admin) {
           ["📊 Дашборд"],
           [home, helpButton],
         ]
-      : [
-          [list, historyButton],
-          [home, helpButton],
-        ]
+      : [[list, historyButton], [stockButton, home], [helpButton]]
     ).map((row) => row.map((text) => ({ text }))),
     resize_keyboard: true,
     is_persistent: true,
@@ -54,4 +52,15 @@ export function grid(items, width) {
   for (let i = 0; i < items.length; i += width)
     rows.push(items.slice(i, i + width));
   return rows;
+}
+
+// Кнопки препаратов из справочника для шага «название» (до 24 штук).
+export async function drugRows(db) {
+  const { results } = await db(
+    "SELECT id,name FROM drugs ORDER BY name LIMIT 24",
+  ).all();
+  return grid(
+    results.map((d) => [d.name, "n" + d.id]),
+    2,
+  );
 }

@@ -19,16 +19,21 @@ export async function applyAction({ e, db, id, reply }, action) {
         drug,
       ),
       db(
-        "INSERT OR REPLACE INTO inventory(uid,drug,balance,threshold,warn) VALUES(?,?,?,?,?)",
+        "INSERT OR REPLACE INTO inventory(uid,drug,balance,threshold,warn) VALUES(?,?,?,?,NULL)",
         uid,
         drug,
         balance,
         threshold,
-        balance <= threshold ? 0 : null,
       ),
     ]);
     return reply(
-      "💊 " + drug + " · остаток " + balance + " табл. · порог " + threshold,
+      "💊 " +
+        drug +
+        " · остаток " +
+        balance +
+        " табл. · предупредить за " +
+        threshold +
+        " дн. до конца",
     );
   }
   const draft = typeof action === "object" ? action : null;
@@ -69,6 +74,14 @@ export async function applyAction({ e, db, id, reply }, action) {
     amount = units(qty.trim());
   let changes;
   try {
+    // Замена препарата: неподтверждённые приёмы прежнего препарата закрываем.
+    if (draft?.plan)
+      await sql(
+        e,
+        "UPDATE doses SET closed=1,retry=NULL WHERE plan=? AND taken IS NULL AND reason IS NULL AND drug IS NOT ?",
+        draft.plan,
+        drug,
+      ).run();
     changes = await e.DB.batch(
       slots.map((slot) => {
         const [h, m] = slot.split(":").map(Number);
@@ -124,6 +137,17 @@ export async function applyAction({ e, db, id, reply }, action) {
     return reply(
       "Часть записей не изменилась. Проверьте расписание. Для одного препарата и количества на одно время выберите все нужные дни в одной записи.",
     );
+  // Новое назначение без учёта запаса: предложить сразу указать остаток.
+  const first =
+    !draft?.plan && amount
+      ? await sql(
+          e,
+          "SELECT p.id FROM plans p WHERE p.uid=? AND p.label=? AND p.slot=? AND NOT EXISTS (SELECT 1 FROM inventory i WHERE i.uid=p.uid AND i.drug=p.drug)",
+          user.uid,
+          label,
+          slots[0],
+        ).first()
+      : null;
   return reply(
     "✅ Сохранено · " +
       user.name +
@@ -136,6 +160,23 @@ export async function applyAction({ e, db, id, reply }, action) {
       " · " +
       slots.join(", ") +
       " МСК · " +
-      course(starts, ends),
+      course(starts, ends) +
+      (first
+        ? "\n\n💊 Сколько таблеток сейчас на руках? Укажите остаток — бот будет списывать дозы и предупредит, когда запас подойдёт к концу."
+        : ""),
+    ...(first
+      ? [
+          {
+            inline_keyboard: [
+              [
+                {
+                  text: "💊 Указать остаток",
+                  callback_data: "stock:" + first.id,
+                },
+              ],
+            ],
+          },
+        ]
+      : []),
   );
 }

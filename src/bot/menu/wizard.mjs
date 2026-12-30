@@ -1,5 +1,6 @@
 import {
   dayLabel,
+  drugRows,
   grid,
   hours,
   normalizeQuantity,
@@ -9,7 +10,8 @@ import {
 
 // Пошаговый мастер назначения: название → количество → время → дни.
 export async function wizard(ctx, s, token, value) {
-  const { db, id, text, data, main, prompt, review } = ctx;
+  const { db, id, data, main, prompt, review } = ctx;
+  let { text } = ctx;
 
   if (
     s.step === "confirm" &&
@@ -18,7 +20,11 @@ export async function wizard(ctx, s, token, value) {
   ) {
     s.step = value;
     if (value === "name")
-      return prompt(s, "Введите новое название вместо «" + s.name + "».");
+      return prompt(
+        s,
+        "Выберите препарат или введите новое название вместо «" + s.name + "».",
+        await drugRows(db),
+      );
     if (value === "qty")
       return prompt(
         s,
@@ -39,6 +45,11 @@ export async function wizard(ctx, s, token, value) {
       );
   }
   if (s.step === "name") {
+    const picked = /^n\d+$/.test(value || "")
+      ? (await db("SELECT name FROM drugs WHERE id=?", value.slice(1)).first())
+          ?.name
+      : null;
+    if (picked) text = picked;
     if (!text || text.length > 120 || /[|\n]/.test(text))
       return main("Введите название одной строкой до 120 символов без |.");
     if (s.plan) return review({ ...s, name: text });

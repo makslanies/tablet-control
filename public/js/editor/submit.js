@@ -24,6 +24,12 @@ export function initSubmit() {
           ends: f.get("ends"),
           paused: f.get("paused") === "on",
         };
+        if (!app.editor.id && f.get("balance") !== "") {
+          if (f.get("threshold") === "")
+            throw Error("Укажите, за сколько дней предупредить");
+          data.balance = Number(f.get("balance"));
+          data.threshold = Number(f.get("threshold"));
+        }
       } else if (k === "stock") {
         const [uid, ...rest] = (
           app.editor.drug
@@ -39,6 +45,9 @@ export function initSubmit() {
         };
         if (f.get("balance") === "" || f.get("threshold") === "")
           throw Error("Укажите остаток и порог");
+      } else if (k === "drug") {
+        path = "drugs";
+        data = { id: app.editor.id, name: f.get("name") };
       } else {
         path = "users";
         data = {

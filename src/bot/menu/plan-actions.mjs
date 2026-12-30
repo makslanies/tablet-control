@@ -26,12 +26,13 @@ export async function planAction(ctx) {
   }
   if (data.startsWith("stock:")) {
     const stock = await db(
-      "SELECT * FROM inventory WHERE uid=? AND drug=?",
+      "SELECT * FROM stock WHERE uid=? AND drug=?",
       p.uid,
       p.drug,
     ).first();
     const amount =
       p.units ?? units(p.label.slice(p.label.lastIndexOf(" — ") + 3));
+    const threshold = stock?.threshold ?? 7;
     return prompt(
       {
         step: "stock",
@@ -39,7 +40,8 @@ export async function planAction(ctx) {
         drug: p.drug,
         uid: p.uid,
         amount,
-        threshold: stock?.threshold ?? 5,
+        threshold,
+        stocked: !!stock,
       },
       p.name +
         " · " +
@@ -48,20 +50,33 @@ export async function planAction(ctx) {
         p.slot +
         "\nЗапас общий для всех времён этого препарата. Сейчас " +
         (stock
-          ? stock.balance + " табл., порог " + stock.threshold
+          ? stock.balance +
+            " табл." +
+            (stock.days_left != null
+              ? ", хватит примерно на " + stock.days_left + " дн."
+              : "") +
+            " Предупреждение за " +
+            stock.threshold +
+            " дн. до конца"
           : "учёт выключен") +
         "." +
+        (stock
+          ? "\nКупили ещё? Нажмите «＋» или введите, например, +30 — это прибавится к остатку."
+          : "") +
         (amount
-          ? "\nВыберите остаток кнопкой. Порог " +
-            (stock?.threshold ?? 5) +
-            ", расход " +
+          ? "\nЧтобы задать остаток заново, выберите его кнопкой. Предупреждение за " +
+            threshold +
+            " дн., расход " +
             amount +
             " табл."
           : "") +
-        "\nДля ручной настройки введите три числа через пробел — текущий остаток, порог предупреждения и расход за этот приём. Пример: 30 5 " +
+        "\nДля ручной настройки введите три числа через пробел — текущий остаток, за сколько дней до конца предупредить и расход за этот приём. Пример: 30 7 " +
         (amount || 1) +
         ". Для нестандартных доз задайте расход каждого времени отдельно.",
       [
+        ...(stock
+          ? [[10, 30, 60].map((n) => ["＋" + n + " табл.", "add" + n])]
+          : []),
         ...(amount
           ? [[10, 20, 30, 60].map((n) => [n + " табл.", String(n)])]
           : []),

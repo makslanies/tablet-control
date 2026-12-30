@@ -103,3 +103,25 @@
     width: 100%;
   }
 }
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.picker button {
+  min-height: 34px;
+  padding: 6px 11px;
+  font-size: 14px;
+}
+.picker .chosen {
+  background: var(--ink);
+  color: white;
+}
+.picker .hint {
+  margin: 0;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  color: var(--mute);
+}

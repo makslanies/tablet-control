@@ -2,11 +2,9 @@ import { app } from "../store.js";
 import { btn, field, input, options } from "../ui/html.js";
 import { iso, names } from "../ui/format.js";
 import { open, people, timeRow } from "./dialog.js";
+import { pickerHtml } from "./picker.js";
 
 export function planForm(p) {
-  const drugs = [
-    ...new Set(app.state.plans.map((x) => x.drug).filter(Boolean)),
-  ];
   const days = p?.days ?? 127;
   open(
     "plan",
@@ -17,11 +15,11 @@ export function planForm(p) {
         input(
           "drug",
           p?.drug ?? p?.label.split(" — ")[0] ?? "",
-          'list="drugs" maxlength="100" required',
+          'type="search" autocomplete="off" placeholder="Начните вводить название" maxlength="100" required',
         ) +
-          '<datalist id="drugs">' +
-          options(drugs.map((d) => [d, d])) +
-          "</datalist>",
+          '<div class="picker">' +
+          pickerHtml(p?.drug ?? p?.label.split(" — ")[0] ?? "") +
+          "</div>",
       ) +
       field(
         "Количество",
@@ -77,6 +75,24 @@ export function planForm(p) {
       field("Окончание", input("ends", iso(p?.ends), 'type="date"')) +
       "</div>" +
       "</div>" +
+      (p
+        ? ""
+        : '<div class="pair"><div>' +
+          field(
+            "Остаток сейчас, табл.",
+            input(
+              "balance",
+              "",
+              'type="number" min="0" step="0.25" placeholder="Не учитывать"',
+            ),
+          ) +
+          "</div><div>" +
+          field(
+            "Предупредить за, дней",
+            input("threshold", 7, 'type="number" min="0" step="1"'),
+          ) +
+          "</div></div>" +
+          "<p>Если указать остаток, каждая отметка «Выпил» будет его уменьшать, а бот предупредит, когда таблеток останется на указанное число дней.</p>") +
       '<div class="chips" style="margin-top:18px"><label class="chip"><input type="checkbox" name="paused"' +
       (p?.paused ? " checked" : "") +
       " />Пауза — не напоминать</label></div>",
@@ -119,15 +135,19 @@ export function stockForm(uid, drug) {
       ) +
       "</div><div>" +
       field(
-        "Порог для напоминания",
+        "Предупредить за, дней",
         input(
           "threshold",
-          p?.threshold ?? 5,
-          'type="number" min="0" step="0.25" required',
+          p?.threshold ?? 7,
+          'type="number" min="0" step="1" required',
         ),
       ) +
       "</div></div>" +
-      "<p>Остаток уменьшается при каждой отметке «Выпил». Когда он опустится до порога, бот напомнит пополнить запас.</p>",
+      "<p>Остаток уменьшается при каждой отметке «Выпил». Когда таблеток останется на указанное число дней (по текущему расписанию), бот напомнит пополнить запас." +
+      (p?.days_left != null
+        ? " Сейчас хватит примерно на " + p.days_left + " дн."
+        : "") +
+      "</p>",
     { uid, drug, remove: p?.balance != null },
   );
 }
@@ -148,5 +168,19 @@ export function userForm(u) {
         ? ""
         : "<p>Участник должен сам открыть бота и нажать «Старт», иначе Telegram не даст боту написать ему.</p>"),
     { uid: u?.uid, remove: !!u },
+  );
+}
+export function drugForm(d) {
+  open(
+    "drug",
+    d ? "Препарат" : "Новый препарат",
+    field(
+      "Название",
+      input("name", d?.name ?? "", 'maxlength="100" required'),
+    ) +
+      (d?.plans || d?.stocks
+        ? "<p>Новое название появится во всех назначениях, запасах и истории.</p>"
+        : ""),
+    { id: d?.id, remove: !!d && !d.plans && !d.stocks },
   );
 }

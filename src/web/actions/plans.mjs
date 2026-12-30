@@ -1,6 +1,6 @@
 import { units } from "../../lib/units.mjs";
 import { json, fail } from "../http.mjs";
-import { text, id, day, nextDue } from "../validate.mjs";
+import { text, id, amount, day, nextDue } from "../validate.mjs";
 
 // Создание, изменение и удаление назначений (одна строка plans на время приёма).
 export default {
@@ -31,6 +31,16 @@ export default {
       return fail("Участник не найден", 404);
     const label = drug + " — " + qty,
       units_ = units(qty);
+    // Необязательный остаток при создании назначения: сразу включает учёт запаса.
+    const withStock = b.id == null && b.balance != null && b.balance !== "",
+      balance = amount(b.balance),
+      threshold = amount(b.threshold ?? 7);
+    if (withStock && (balance == null || threshold == null))
+      return fail("Остаток и порог укажите числами");
+    if (withStock && !units_)
+      return fail(
+        "Не удалось понять количество таблеток на приём (например, «2 таблетки»). Исправьте количество или оставьте остаток пустым.",
+      );
     if (b.id != null) {
       const plan = id(b.id);
       if (!plan || slots.length !== 1)
@@ -39,6 +49,12 @@ export default {
       if (!current || current.uid !== uid)
         return fail("Назначение не найдено", 404);
       const [slot] = slots;
+      // Замена препарата: неподтверждённые приёмы прежнего препарата закрываем.
+      if (current.drug !== drug)
+        await db(
+          "UPDATE doses SET closed=1,retry=NULL WHERE plan=? AND taken IS NULL AND reason IS NULL",
+          plan,
+        ).run();
       const row = await db(
         "UPDATE OR IGNORE plans SET label=?,due=?,slot=?,days=?,starts=?,ends=?,drug=?,units=?,paused=? WHERE id=? RETURNING id",
         label,
@@ -59,8 +75,8 @@ export default {
         );
       return json({ ok: true });
     }
-    const results = await e.DB.batch(
-      slots.map((slot) =>
+    const results = await e.DB.batch([
+      ...slots.map((slot) =>
         db(
           "INSERT OR IGNORE INTO plans(uid,label,slot,due,days,starts,ends,drug,units,paused) VALUES(?,?,?,?,?,?,?,?,?,?) RETURNING id",
           uid,
@@ -75,7 +91,18 @@ export default {
           paused,
         ),
       ),
-    );
+      ...(withStock
+        ? [
+            db(
+              "INSERT OR REPLACE INTO inventory(uid,drug,balance,threshold,warn) VALUES(?,?,?,?,NULL)",
+              uid,
+              drug,
+              balance,
+              threshold,
+            ),
+          ]
+        : []),
+    ]);
     const skipped = slots.filter((_, i) => !results[i].results.length);
     return json({ ok: true, skipped });
   },
