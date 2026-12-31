@@ -2,6 +2,12 @@
 
 Telegram-бот на Cloudflare Workers с базой D1. Главный аккаунт управляет курсами и запасами, участники получают напоминания и отмечают приёмы. Время московское.
 
+## Скриншоты
+
+Мобильный интерфейс с вымышленными данными:
+
+<img src="docs/screenshots/overview.png" alt="Обзор приёмов" width="250"> <img src="docs/screenshots/appointments.png" alt="Расписание назначений" width="250"> <img src="docs/screenshots/stock.png" alt="Учёт запасов" width="250">
+
 ## Структура
 
 ```
